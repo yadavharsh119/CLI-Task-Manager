@@ -10,6 +10,7 @@ from auth import (
     get_current_user_id,
 )
 import db
+import llm
 
 app = FastAPI()
 
@@ -66,3 +67,7 @@ def login(form: OAuth2PasswordRequestForm = Depends()):
         raise HTTPException(status_code=401, detail="Wrong username or password")
     token = create_access_token(user[0])
     return {"access_token": token, "token_type": "bearer"}
+user_id = 1
+tasks = llm.text_parser("I need to finsh assignment and email companies for internships") 
+for title in tasks:
+    db.create_task(title,False,user_id)
