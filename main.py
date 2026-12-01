@@ -2,7 +2,7 @@ import psycopg
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
-from schemas import Task, TaskCreate, UserCreate
+from schemas import Task, TaskCreate, UserCreate, AIText
 from auth import (
     hash_password,
     verify_password,
@@ -67,7 +67,11 @@ def login(form: OAuth2PasswordRequestForm = Depends()):
         raise HTTPException(status_code=401, detail="Wrong username or password")
     token = create_access_token(user[0])
     return {"access_token": token, "token_type": "bearer"}
-user_id = 1
-tasks = llm.text_parser("I need to finsh assignment and email companies for internships") 
-for title in tasks:
-    db.create_task(title,False,user_id)
+
+
+@app.post("/tasks/ai-create")
+def ai_created_tasks(body: AIText, user_id: int = Depends(get_current_user_id)):
+    titles = llm.text_parser(body.text)
+    for title in titles:
+        db.create_task(title, False, user_id)
+    return {"created": titles}

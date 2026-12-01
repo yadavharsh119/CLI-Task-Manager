@@ -15,3 +15,7 @@ class Task(BaseModel):
 class UserCreate(BaseModel):
     username: str
     password: str
+
+class AIText(BaseModel):
+    text : str
+
