@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 from main import app
 import pytest
 import uuid
+import os
 
 client = TestClient(app)
 
@@ -56,3 +57,20 @@ def test_user_cannot_delete_another_users_task(user_a, user_b):
 
     tasks = client.get("/tasks", headers=user_a).json()
     assert any(t["id"] == task_id for t in tasks)
+
+
+def fake_parser(text: str) -> list[str]:
+    return ["Buy milk", "Call mom"]
+
+
+def test_ai_create(user_a, monkeypatch):
+    monkeypatch.setattr("llm.text_parser", fake_parser)
+    res = client.post(
+        "/tasks/ai-create", json={"text": "i need to build by career"}, headers=user_a
+    )
+    assert res.status_code == 200
+    assert res.json() == {"created": ["Buy milk", "Call mom"]}
+
+    tasks = client.get("/tasks", headers=user_a).json()
+    titles = [task["title"] for task in tasks]
+    assert sorted(titles) == ["Buy milk", "Call mom"]
